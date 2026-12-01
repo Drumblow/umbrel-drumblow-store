@@ -92,7 +92,14 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
-    deploy: *lim-medio
+    # 1.6.4: o painel lê 8 bancos (≈1,9 GB de páginas quentes) — com 512M o cgroup enchia de page
+    # cache e batia no teto (memory.events.max 50k), relendo do disco a cada consulta. Os coletores
+    # continuam no anchor lim-medio; SÓ o web muda.
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
     logging: *log-limits
 
   # ── Navegador dedicado (opção B do bot Bid416) ─────────────────────────

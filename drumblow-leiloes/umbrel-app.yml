@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.3"
+version: "1.6.4"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -68,6 +68,12 @@ backupIgnore:
   - ts-state
   - ts-state/*
 releaseNotes: >-
+  1.6.4: painel rápido de novo. O serviço do painel estava limitado a 512 MB e a 1 CPU: como ele lê
+  8 bancos (≈1,9 GB de páginas quentes), o container enchia de cache, batia no teto de memória
+  (50 mil vezes) e relia tudo do disco a cada consulta — uma ficha de item levava minutos. Agora tem
+  2 GB e 2 CPUs (só ele; os coletores continuam iguais). Além disso: as contagens da busca ficam em
+  cache de 60 s, o cálculo do que está fechando e o status dos bancos deixaram de ser recalculados a
+  cada 8-15 s, e o painel não manda mais ~590 leilões arquivados no carregamento inicial.
   1.6.3: o painel passou a ler o banco dos leilões públicos do HiBid (regional). Antes, um item
   arrematado num leilão público — como as duas cafeteiras do Master Liquidation — não aparecia em
   "Itens & arremates" porque o container do painel não montava a pasta regional-tracker: a busca
