@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.2"
+version: "1.6.3"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -68,6 +68,12 @@ backupIgnore:
   - ts-state
   - ts-state/*
 releaseNotes: >-
+  1.6.3: o painel passou a ler o banco dos leilões públicos do HiBid (regional). Antes, um item
+  arrematado num leilão público — como as duas cafeteiras do Master Liquidation — não aparecia em
+  "Itens & arremates" porque o container do painel não montava a pasta regional-tracker: a busca
+  consultava seis bancos e o sétimo ficava de fora. Agora o leilão público aparece na busca, na
+  lista de leilões e no detalhe do item, com o filtro "HiBid público". O vigia da aba Bot também
+  ficou clicável: abre a mesma ficha do produto, inclusive para os lotes de leilão público.
   Regional (novo): descobre os leilões públicos do HiBid em Ontário num raio de 100 mi de Sarnia (69 leilões abertos, ~46 mil lotes) e ignora os que já são das 4 casas; varredura de 1.000 lotes por requisição e histórico de 10 em 10.
   1.6.1: a coleta parou de tomar bloqueio do HiBid. O site recusava ~70% das consultas (erro 429)
   porque os oito coletores pediam ao mesmo tempo, sem ritmo combinado. Agora cada coletor tem um
