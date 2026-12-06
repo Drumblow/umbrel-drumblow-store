@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Roda antes de todo `compose up`. Garante diretórios, token e patch antes de o Docker tocar nos
+# binds de arquivo (origem ausente = Docker cria DIRETÓRIO e o Python morre com IsADirectoryError).
+set -euo pipefail
+APP_DATA_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+mkdir -p "$APP_DATA_DIR/chat-hermes" \
+         "$APP_DATA_DIR/chat-data/transcripts" \
+         "$APP_DATA_DIR/chat-data/logs"
+
+if [ ! -f "$APP_DATA_DIR/chat-token.env" ]; then
+  TOKEN="$( (openssl rand -hex 32 2>/dev/null) || (head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n') )"
+  printf 'CHAT_TOKEN=%s\n' "$TOKEN" > "$APP_DATA_DIR/chat-token.env"
+  chmod 600 "$APP_DATA_DIR/chat-token.env"
+  echo "[chat] token criado em chat-token.env"
+fi
+chown 1000:1000 "$APP_DATA_DIR/chat-token.env" 2>/dev/null || true
+chown -R 1000:1000 "$APP_DATA_DIR/chat-hermes" "$APP_DATA_DIR/chat-data" 2>/dev/null || true
+
+P="$APP_DATA_DIR/src/auction-dashboard/chat/patches/0.23.1-patch.1"
+# Condição 3 do parecer: o umbreld ignora o exit deste hook e `compose()` roda sob set -euo pipefail —
+# um .py ausente faria o `up` do APP INTEIRO falhar (coletores + bot). Então: placeholder vazio quando
+# faltar, para o bind passar e o app subir; quem recusa o chat é o bridge (patch_ausente → 503).
+for f in stream_json.py gateway_chat_view.py gateway_chat.py; do
+  if [ ! -e "$P/$f" ]; then
+    echo "[chat] AVISO: patch ausente ($f) — criando placeholder; o chat ficará 503 até publicar.sh rodar"
+    mkdir -p "$P" && : > "$P/$f"
+  fi
+done
+for f in stream_json.py gateway_chat_view.py gateway_chat.py; do
+  [ -L "$P/$f" ] && { echo "[chat] ERRO: $P/$f é symlink"; exit 1; }
+done
+if ( cd "$P" && sha256sum -c SHA256SUMS --quiet ); then
+  echo "[chat] patch íntegro"
+else
+  echo "[chat] AVISO: hash do patch não confere — o chat ficará 503 (patch_ausente); rebase contra a imagem pinada"
+fi
+
+echo "[chat] pre-start ok"

@@ -46,6 +46,14 @@ x-lim-minimo: &lim-minimo
       cpus: "0.5"
       memory: 128M
 
+# 1.6.5 — o bridge do chat (plano §10.1). Ele precisa da imagem do Hermes (Python + CLI + gateway),
+# um home próprio e 1 CPU / 2 GB medidos para um turno com 3–4 chamadas de ferramenta (§4.9).
+x-lim-chat: &lim-chat
+  resources:
+    limits:
+      cpus: "1"
+      memory: 2G
+
 services:
   app_proxy:
     environment:
@@ -70,6 +78,13 @@ services:
       HOST: "0.0.0.0"
       # opção B (1.6.0): o login do bot Bid416 roda no navegador dedicado (serviço browser)
       BID416_CDP: "http://browser:3000"
+      # 1.6.5 — chat (plano §10.1/M2): o `web` fala com o bridge pela rede do compose e lê o token
+      # do arquivo montado. Nada de `env_file` em serviço que mexe com dinheiro.
+      CHAT_BRIDGE: http://chat:8791
+      CHAT_TOKEN_FILE: /segredos/chat-token.env
+      CHAT_MAX_TETO: "1000"
+      CHAT_MAX_TOTAL: "3000"
+      CHAT_HOSTS: "localhost,127.0.0.1,umbrel.local,*.ts.net,192.168.*,10.*,172.16.*,172.17.*,172.18.*,172.19.*,172.20.*,172.21.*,172.22.*,172.23.*,172.24.*,172.25.*,172.26.*,172.27.*,172.28.*,172.29.*,172.30.*,172.31.*"
     volumes:
       # código :ro; escrita só no próprio data/ (pid do painel) e logs/. Os demais projetos são
       # lidos em :ro (a leitura de banco SQLite em WAL funciona com os sidecars criados pelos
@@ -86,6 +101,9 @@ services:
       - ${APP_DATA_DIR}/src/regional-tracker:/projetos/regional-tracker:ro
       - ${APP_DATA_DIR}/src/product-values:/projetos/product-values:ro
       - ${APP_DATA_DIR}/src/auth-service:/projetos/auth-service:ro
+      # 1.6.5 — token do chat (criado pelo hooks/pre-start, 600, dono 1000:1000). Ausente/vazio =
+      # /api/chat* 503 chat_nao_configurado e o resto do painel idêntico.
+      - ${APP_DATA_DIR}/chat-token.env:/segredos/chat-token.env:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8787/ || exit 1"]
       interval: 60s
@@ -126,6 +144,106 @@ services:
         limits:
           cpus: "1"
           memory: 768M
+    logging: *log-limits
+
+  # ── Chat Hermes (aba 💬 do painel; plano §10.1) ────────────────────────
+  # Serviço próprio com a imagem do Hermes Agent: o `web` é node:22-alpine e mora o loop de
+  # dinheiro; o agente precisa de Python + CLI + gateway e de um home exclusivo (/opt/data).
+  # Isolamento: os bancos entram SOMENTE-LEITURA e só o `web` escreve bot.db — o agente propõe,
+  # nunca cria vigia. Ciclo de vida independente: cai e volta sem afetar coleta e bot.
+  # Sem `ports:` (só a rede do compose, http://chat:8791) e sem `depends_on` (o `web` degrada
+  # para 502/503 em vez de o serviço do dinheiro esperar o chat).
+  chat:
+    image: ghcr.io/getumbrel/hermes-agent-umbrel:v0.23.1@sha256:b7976dc05ed1348011c82bff15f04064eee53e307839337c9eec0b47af79b4f1
+    # `command` do bridge. O entrypoint é trocado de propósito: /init (s6) + CMD é o caminho não
+    # provado desta imagem e o bridge copia o perfil sozinho, então o stage2 não é necessário.
+    # `node` está em /usr/local/bin (verificado nas camadas da imagem).
+    entrypoint: ["/usr/local/bin/node", "--no-warnings"]
+    command: ["/projetos/auction-dashboard/chat/bridge/bridge.js"]
+    working_dir: /projetos/auction-dashboard
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      HERMES_HOME: /opt/data
+      HOME: /opt/data
+      PROJ_ROOT: /projetos
+      PYTHONPATH: /opt/hermes
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPYCACHEPREFIX: /tmp/pycache
+      CHAT_PORT: "8791"
+      CHAT_DATA: /dados-chat
+      CHAT_TOKEN_FILE: /segredos/chat-token.env
+      CHAT_PATCH_DIR: /projetos/auction-dashboard/chat/patches/0.23.1-patch.1
+      CHAT_HERMES_PY: /opt/hermes/.venv/bin/python
+      CHAT_HERMES_MAIN: /opt/hermes/hermes
+      CHAT_TIMEOUT_MS: "420000"
+      CHAT_TOOLSETS: consulta
+      CHAT_SKILL: painel-leiloes
+      CHAT_MAX_TETO: "1000"
+      CHAT_MAX_TOTAL: "3000"
+      CHAT_ATIVO: "1"
+      DB_ENCORE: /dados/encore/encore.db
+      DB_LMAX: /dados/lmax/lmax.db
+      DB_MONGERS: /dados/mongers/mongers.db
+      DB_MCKENZIES: /dados/mckenzies/mckenzies.db
+      DB_REGIONAL: /dados/regional/regional.db
+      DB_KOTN: /dados/kotn/kotn.db
+      DB_BID416: /dados/bid416/bid416.db
+      DB_BOT: /dados/bot/bot.db
+      DB_VALUES: /dados/values/values.db
+    volumes:
+      - ${APP_DATA_DIR}/src/auction-dashboard:/projetos/auction-dashboard:ro
+      - ${APP_DATA_DIR}/src/product-values:/projetos/product-values:ro
+      - ${APP_DATA_DIR}/chat-hermes:/opt/data
+      - ${APP_DATA_DIR}/chat-data:/dados-chat
+      # N3: binds de ARQUIVO em long syntax com create_host_path: false. Origem ausente = `up` falha
+      # alto, em vez de o Docker criar um DIRETÓRIO no lugar do .py (IsADirectoryError em todo run).
+      # O umbreld ignora exit≠0 do pre-start (`"${hook}" || true`), então a trava tem de ser o compose.
+      - type: bind
+        source: ${APP_DATA_DIR}/chat-token.env
+        target: /segredos/chat-token.env
+        read_only: true
+        bind:
+          create_host_path: false
+      # 9 bancos POR DIRETÓRIO: o SQLite em WAL precisa enxergar os sidecars -wal/-shm.
+      - ${APP_DATA_DIR}/src/encore-tracker/data:/dados/encore:ro
+      - ${APP_DATA_DIR}/src/lmax-tracker/data:/dados/lmax:ro
+      - ${APP_DATA_DIR}/src/mongers-tracker/data:/dados/mongers:ro
+      - ${APP_DATA_DIR}/src/mckenzies-tracker/data:/dados/mckenzies:ro
+      - ${APP_DATA_DIR}/src/regional-tracker/data:/dados/regional:ro
+      - ${APP_DATA_DIR}/src/kotn-tracker/data:/dados/kotn:ro
+      - ${APP_DATA_DIR}/src/bid416-tracker/data:/dados/bid416:ro
+      - ${APP_DATA_DIR}/src/auction-dashboard/data:/dados/bot:ro
+      - ${APP_DATA_DIR}/src/product-values/data:/dados/values:ro
+      # Patch do thinking: os 3 .py do conjunto (§7.3) montados arquivo a arquivo.
+      - type: bind
+        source: ${APP_DATA_DIR}/src/auction-dashboard/chat/patches/0.23.1-patch.1/stream_json.py
+        target: /opt/hermes/hermes_cli/stream_json.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${APP_DATA_DIR}/src/auction-dashboard/chat/patches/0.23.1-patch.1/gateway_chat_view.py
+        target: /opt/hermes/hermes_cli/gateway_chat_view.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${APP_DATA_DIR}/src/auction-dashboard/chat/patches/0.23.1-patch.1/gateway_chat.py
+        target: /opt/hermes/hermes_cli/gateway_chat.py
+        read_only: true
+        bind:
+          create_host_path: false
+    # /health responde 200 só com pronto=true (token + patch + perfil + chave): "meio configurado"
+    # nunca é saudável.
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8791/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy: *lim-chat
     logging: *log-limits
 
   # ── Porteiro do acesso externo (limite de requisições + contas) ────────

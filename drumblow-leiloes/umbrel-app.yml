@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.4"
+version: "1.6.5"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -67,7 +67,29 @@ backupIgnore:
   - tailscale.env
   - ts-state
   - ts-state/*
+  # 1.6.5 — chat: o home do agente (state.db/config do Hermes) e o volume do bridge ficam FORA do
+  # backup do umbrelOS, junto do token e da chave do provedor (chat-hermes/.env).
+  # ATENÇÃO: o plano §10.3 mantinha chat-data/ NO backup (os transcripts são o histórico da
+  # conversa, R10) e ignorava só chat-data/logs. Esta entrega segue a instrução do CTO de ignorar
+  # chat-data — consequência: depois de um restore o histórico da conversa não volta.
+  - chat-hermes
+  - chat-hermes/*
+  - chat-data
+  - chat-data/*
+  - chat-token.env
 releaseNotes: >-
+  1.6.5: aba 💬 Chat com um agente Hermes especialista no painel. Ele analisa lote (título,
+  descrição, condição, lances, comps por série e custo real com as taxas da casa), conversa com
+  você e propõe um grupo "quero só 1" com teto por item. O raciocínio do modelo aparece na tela
+  (thinking), junto com as ferramentas e o resultado.
+  O agente só propõe: criar vigia exige o card de confirmação, e o painel grava o grupo e o
+  horário de fechamento (snap_json.end_ms) para o grupo não travar. O card mostra o mínimo atual
+  e o "fecha em" do site — o teto do modelo é referência.
+  Usa a mesma imagem do Hermes Agent v0.23.1 já baixada; sem download novo de imagem. Precisa de
+  uma chave OPENCODE_GO_API_KEY no perfil do chat (passo único, no README do release).
+  O chat é admin-only e só funciona na rede local/tailnet (no domínio público a aba aparece
+  desabilitada). Nenhuma ação de lance sem confirmação.
+
   1.6.4: painel rápido de novo. O serviço do painel estava limitado a 512 MB e a 1 CPU: como ele lê
   8 bancos (≈1,9 GB de páginas quentes), o container enchia de cache, batia no teto de memória
   (50 mil vezes) e relia tudo do disco a cada consulta — uma ficha de item levava minutos. Agora tem

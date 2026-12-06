@@ -27,7 +27,10 @@ mkdir -p \
   "$APP_DATA_DIR/src/mckenzies-tracker/data" \
   "$APP_DATA_DIR/src/mckenzies-tracker/logs" \
   "$APP_DATA_DIR/src/auth-service/data" \
-  "$APP_DATA_DIR/src/auth-service/logs"
+  "$APP_DATA_DIR/src/auth-service/logs" \
+  "$APP_DATA_DIR/chat-hermes" \
+  "$APP_DATA_DIR/chat-data/transcripts" \
+  "$APP_DATA_DIR/chat-data/logs"
 
 chown -R 1000:1000 "$APP_DATA_DIR/src" 2>/dev/null || true
 chmod 700 "$APP_DATA_DIR/src" 2>/dev/null || true
