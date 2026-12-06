@@ -67,15 +67,13 @@ backupIgnore:
   - tailscale.env
   - ts-state
   - ts-state/*
-  # 1.6.5 — chat: o home do agente (state.db/config do Hermes) e o volume do bridge ficam FORA do
-  # backup do umbrelOS, junto do token e da chave do provedor (chat-hermes/.env).
-  # ATENÇÃO: o plano §10.3 mantinha chat-data/ NO backup (os transcripts são o histórico da
-  # conversa, R10) e ignorava só chat-data/logs. Esta entrega segue a instrução do CTO de ignorar
-  # chat-data — consequência: depois de um restore o histórico da conversa não volta.
+  # 1.6.5 — chat: o home do agente (state.db/config do Hermes) fica FORA do backup do umbrelOS,
+  # junto do token e da chave do provedor (chat-hermes/.env). Os TRANSCRIPTS (chat-data/transcripts)
+  # FICAM no backup: são o histórico da conversa (R10). Só os logs ficam de fora.
   - chat-hermes
   - chat-hermes/*
-  - chat-data
-  - chat-data/*
+  - chat-data/logs
+  - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
   1.6.5: aba 💬 Chat com um agente Hermes especialista no painel. Ele analisa lote (título,
