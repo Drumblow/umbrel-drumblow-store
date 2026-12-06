@@ -84,7 +84,7 @@ releaseNotes: >-
   horário de fechamento (snap_json.end_ms) para o grupo não travar. O card mostra o mínimo atual
   e o "fecha em" do site — o teto do modelo é referência.
   Usa a mesma imagem do Hermes Agent v0.23.1 já baixada; sem download novo de imagem. Precisa de
-  uma chave OPENCODE_GO_API_KEY no perfil do chat (passo único, no README do release).
+  uma chave OPENCODE_GO_API_KEY no perfil do chat (passo único, em drumblow-leiloes/README-chat.md).
   O chat é admin-only e só funciona na rede local/tailnet (no domínio público a aba aparece
   desabilitada). Nenhuma ação de lance sem confirmação.
 
