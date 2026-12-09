@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.5"
+version: "1.6.6"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -76,6 +76,14 @@ backupIgnore:
   - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
+  1.6.6: Painel redesenhado para celular — cabeçalho enxuto com um único ponto de status,
+  avatar de perfil (Perfil, Configurações, Admin, Sair) e menu hambúrguer. "Por vir" vira a
+  tela inicial e ganha os mesmos filtros de Itens & arremates (casa, categoria, leilão,
+  condição, preço, janela e ordenação). As duas listas agora têm scroll infinito e três
+  modos de card (compacto, intermediário e detalhado), com persistência. O chat deixa de ser
+  aba e vira um bottom sheet (1/3 da tela, expande para tela cheia), mantendo o histórico e
+  as propostas. A aba "Ao vivo" foi removida. Backend: paginação por snapshot com worker,
+  miniaturas nos cards e filtros do Por vir no cache v2.
   1.6.5: aba 💬 Chat com um agente Hermes especialista no painel. Ele analisa lote (título,
   descrição, condição, lances, comps por série e custo real com as taxas da casa), conversa com
   você e propõe um grupo "quero só 1" com teto por item. O raciocínio do modelo aparece na tela
