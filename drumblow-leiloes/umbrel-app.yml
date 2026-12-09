@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.6"
+version: "1.6.7"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -76,6 +76,11 @@ backupIgnore:
   - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
+  1.6.7: HiBid no filtro de casa das duas telas, com "HiBid (todas)" e "HiBid — London" (só os
+  leilões de London, a rota curta a partir de Sarnia). As categorias do HiBid — que o site não
+  publica nos dados — agora são estimadas pelo título e aparecem nos dois filtros, com contagem;
+  o Por vir também passou a incluir os lotes abertos do HiBid público. O índice `cat_est` fica
+  gravado nas bases HiBid e é atualizado pelo worker, então o filtro responde em milissegundos.
   1.6.6: Painel redesenhado para celular — cabeçalho enxuto com um único ponto de status,
   avatar de perfil (Perfil, Configurações, Admin, Sair) e menu hambúrguer. "Por vir" vira a
   tela inicial e ganha os mesmos filtros de Itens & arremates (casa, categoria, leilão,
