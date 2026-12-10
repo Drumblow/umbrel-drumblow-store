@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.8"
+version: "1.6.9"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -76,6 +76,9 @@ backupIgnore:
   - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
+  1.6.9: Correção no "vigiar no bot" pelo card — editar o teto depois do aviso de
+  defeito/peças agora pede a confirmação de novo (antes a confirmação antiga sobrevivia
+  à edição). Também remove o "⛔ ⛔" duplicado do aviso da aba Bot manual.
   1.6.8: "Vigiar no bot" direto no card do produto, nas telas Por vir e Itens & arremates.
   O admin escolhe o lote do produto, informa o teto máximo e confirma no próprio card; o bot
   continua ofertando no mínimo e para quando o próximo lance passa do teto. Defeito/peças e
