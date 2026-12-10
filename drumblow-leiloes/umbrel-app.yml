@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.7"
+version: "1.6.8"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -76,6 +76,13 @@ backupIgnore:
   - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
+  1.6.8: "Vigiar no bot" direto no card do produto, nas telas Por vir e Itens & arremates.
+  O admin escolhe o lote do produto, informa o teto máximo e confirma no próprio card; o bot
+  continua ofertando no mínimo e para quando o próximo lance passa do teto. Defeito/peças e
+  teto acima do histórico pedem uma segunda confirmação inline. O HiBid público — inclusive
+  London — passa a ser aceito no vigia pelo alias `www`, e a condição do lote é lida do
+  `regional.db` para bloquear item quebrado. A tabela de lotes do card também cobre HiBid,
+  com o mesmo gate de admin. Nenhum vigia é criado sem o clique explícito.
   1.6.7: HiBid no filtro de casa das duas telas, com "HiBid (todas)" e "HiBid — London" (só os
   leilões de London, a rota curta a partir de Sarnia). As categorias do HiBid — que o site não
   publica nos dados — agora são estimadas pelo título e aparecem nos dois filtros, com contagem;
