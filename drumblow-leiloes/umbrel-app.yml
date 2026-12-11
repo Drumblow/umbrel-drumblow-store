@@ -80,7 +80,8 @@ releaseNotes: >-
   app_proxy do umbrelOS (e o x-forwarded-host), evitando o estado "fora da rede"/erro de
   poll quando o painel é aberto pelo endereço do app. O turno do agente também desliga a
   cauda de lazy install do Hermes, que podia imprimir "install out of sync" e atrasar ou
-  interromper a resposta dentro do container. Nenhum dado de leilão muda; o bot e os
+  interromper a resposta dentro do container. O aviso de raciocínio indisponível agora é
+  uma nota discreta na tela, não um "[erro]". Nenhum dado de leilão muda; o bot e os
   coletores continuam iguais.
   1.6.12: Categorias nativas do HiBid nos filtros. Os cinco coletores HiBid agora gravam a
   categoria completa publicada pelo site (raiz + subcategoria, em inglês oficial), com backfill
