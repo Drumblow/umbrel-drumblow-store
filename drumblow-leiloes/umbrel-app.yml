@@ -4,7 +4,7 @@ category: files
 name: Leilões — Coletor e Painel
 # Sem este campo o umbreld procura o ícone na galeria oficial, que não tem apps de loja comunitária.
 icon: https://raw.githubusercontent.com/Drumblow/umbrel-drumblow-store/main/drumblow-leiloes/icon.svg
-version: "1.6.12"
+version: "1.6.13"
 tagline: Coleta 6 casas de leilão (KOTN + HiBid + Bid416), guarda os lances e mostra o valor de mercado
 description: >-
   Coletor e painel dos leilões que você acompanha (King of the North, Encore Auctions, Liquidation
@@ -76,6 +76,12 @@ backupIgnore:
   - chat-data/logs/*
   - chat-token.env
 releaseNotes: >-
+  1.6.13: Correção do chat Hermes do painel. O chat agora reconhece o Host interno do
+  app_proxy do umbrelOS (e o x-forwarded-host), evitando o estado "fora da rede"/erro de
+  poll quando o painel é aberto pelo endereço do app. O turno do agente também desliga a
+  cauda de lazy install do Hermes, que podia imprimir "install out of sync" e atrasar ou
+  interromper a resposta dentro do container. Nenhum dado de leilão muda; o bot e os
+  coletores continuam iguais.
   1.6.12: Categorias nativas do HiBid nos filtros. Os cinco coletores HiBid agora gravam a
   categoria completa publicada pelo site (raiz + subcategoria, em inglês oficial), com backfill
   dos lotes já coletados. O filtro de categoria do painel ficou em dois níveis: a casa escolhida
